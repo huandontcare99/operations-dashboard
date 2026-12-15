@@ -157,7 +157,7 @@ function blockView(b, ctx){
 function pill(left, top, by, cls){ return h('div',{class:'pill '+(cls||''),style:`left:${left}px;top:${top}px`}, 'Presented by :', h('b',{},by)); }
 
 function renderSlide(s, ctx){
-  const el = h('div',{class:'slide'+(s.layout==='section-a'?' white':'')});
+  const el = h('div',{class:'slide'+(s.layout==='section-a'||s.layout==='qa'?' white':'')});
   const logo = () => img('logo.png','logo'), foot = () => img('bar.png','foot');
   if (s.layout==='cover'){
     el.append(img('swoosh.png','','left:1464px;top:-4px;width:456px;height:1086px'), img('ring.png','','left:976px;top:132px;width:848px;height:848px'),
@@ -193,6 +193,25 @@ function renderSlide(s, ctx){
       img('quote.png','','left:113px;top:419px;width:263px;height:177px'), logo(),
       box('left:488px;top:654px;font-size:147px;font-weight:700;line-height:1.1','',s.title),
       pill(501,834,s.by||''), foot());
+  } else if (s.layout==='rules'){
+    const MK = 'linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent)';
+    const soft = (l,t,w,hh,bg) => box(`left:${l}px;top:${t}px;width:${w}px;height:${hh}px;background:${bg};-webkit-mask-image:${MK};mask-image:${MK};-webkit-mask-composite:source-in;mask-composite:intersect`);
+    el.append(foot(), logo(),
+      img('rules-pill.png','','left:667px;top:439px;width:557px;height:247px'),
+      box('left:709px;top:496px;width:512px;text-align:center;font-size:153px;font-weight:700;line-height:1;letter-spacing:-1px;color:#124617','',s.title||'RULES'),
+      soft(1276,585,457,461,'url(images/rules-4.jpg) -63.7px -82.5px/583.7px 632.5px no-repeat'),
+      soft(163,111,458,457,'url(images/rules-1.jpg) 0 0/100% 100% no-repeat'),
+      img('quote.png','','left:536px;top:620px;width:263px;height:177px'),
+      img('quote.png','','left:1143px;top:346px;width:253px;height:170px;transform:rotate(180deg)'),
+      soft(162,587,458,457,'url(images/rules-2.jpg) -47.2px 0/505.3px 457px no-repeat'),
+      soft(1273,94,458,458,'url(images/rules-3.jpg) 0 0/100% 100% no-repeat'));
+  } else if (s.layout==='qa'){
+    el.append(img('qa-band.png','','left:0;top:638px;width:1920px;height:442px'), logo(),
+      img('quote.png','','left:989px;top:127px;width:211px;height:141px'), foot(),
+      box('left:1078px;top:259px;font-size:319px;font-weight:700;line-height:1;color:#00b050;white-space:nowrap','',s.title||'Q&A'),
+      box('left:630px;top:175px;width:326px;height:393px;border-radius:54px;background:url(images/qa-2.jpg) center/cover'),
+      box('left:72px;top:174px;width:548px;height:394px;border-radius:66px;background:url(images/qa-1.jpg) -99.9px 0/660px 394px no-repeat'),
+      box('left:72px;top:583px;width:889px;height:385px;border-radius:64px;background:url(images/qa-3.jpg) center/cover'));
   } else if (s.layout==='end'){
     const L = s.lines||[];
     el.append(logo(), foot(), box('left:0;right:0;top:300px;text-align:center;font-size:110px;font-weight:700','',L[0]||''),
@@ -328,6 +347,8 @@ function slideTitle(s){
   if (s.layout==='cover') return 'Bìa';
   if (s.layout==='agenda') return 'Agenda';
   if (s.layout==='end') return 'Kết thúc';
+  if (s.layout==='rules') return 'RULES';
+  if (s.layout==='qa') return 'Q&A';
   const b = (s.blocks||[]).find(x=>x.title); return b ? b.title : 'Slide';
 }
 
@@ -522,6 +543,7 @@ function openPanel(s){
     const it = h('textarea',{rows:8}); it.value=(s.items||[]).join('\n'); it.addEventListener('input',()=>{ s.items=it.value.split('\n').filter(x=>x.trim()); touch(s); });
     body.append(card('Agenda', h('label',{class:'f'},'Mục đang được tô đậm'), sel, T('Thời gian',s,'time'), T('Người trình bày',s,'by'), h('label',{class:'f'},'Các mục (mỗi dòng một mục)'), it));
   } else if (s.layout==='section-a'||s.layout==='section-b') body.append(card('Trang tiêu đề phần', T('Tiêu đề',s,'title'), T('Người trình bày',s,'by')));
+  else if (s.layout==='rules'||s.layout==='qa') body.append(card(s.layout==='qa'?'Trang Q&A':'Trang RULES', T('Chữ lớn',s,'title')));
   else if (s.layout==='end'){ const t=h('textarea',{rows:8}); t.value=(s.lines||[]).join('\n'); t.addEventListener('input',()=>{ s.lines=t.value.split('\n'); touch(s); }); body.append(card('Trang kết thúc', h('label',{class:'f'},'Nội dung (dòng 1 = chữ lớn, dòng 2 = tên đơn vị, các dòng sau = địa chỉ, liên hệ)'), t)); }
   else {
     body.append(card('Slide', T('Tiêu đề (thanh xanh phía trên, để trống nếu không cần)', s, 'title')));
